@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<header style="background: linear-gradient(135deg, var(--primary), var(--teal)); color: #fff; padding: 28px 20px; box-shadow: 0 8px 24px -8px rgba(79, 70, 229, 0.45);">
+  <div style="max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <div>
+      <div style="font-size: 13px; font-weight: 500; opacity: 0.9; margin-bottom: 4px;">{{ tanggal_hari_ini }}</div>
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">Selamat datang, {{ nama }} 👋</h1>
+    </div>
+    <a class="btn" href="{{ url_for('logout') }}" style="background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); backdrop-filter: blur(6px); padding: 10px 18px;">
+      Logout
+    </a>
+  </div>
+</header>
+
+<main style="max-width: 960px; margin: 28px auto; padding: 0 20px;">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
+    <div class="card" style="display: flex; align-items: center; gap: 16px; padding: 22px;">
+      <div style="width: 52px; height: 52px; border-radius: 14px; background: rgba(79, 70, 229, 0.12); color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div>
+        <div style="color: var(--text-muted); font-size: 13px; font-weight: 600;">Total User</div>
+        <div style="font-size: 28px; font-weight: 700; line-height: 1.2; margin-top: 2px;">{{ total_user }}</div>
+      </div>
+    </div>
+
+    <div class="card" style="display: flex; align-items: center; gap: 16px; padding: 22px;">
+      <div style="width: 52px; height: 52px; border-radius: 14px; background: rgba(13, 148, 136, 0.12); color: var(--teal); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="8.5" cy="7" r="4"/>
+          <line x1="20" y1="8" x2="20" y2="14"/>
+          <line x1="23" y1="11" x2="17" y2="11"/>
+        </svg>
+      </div>
+      <div>
+        <div style="color: var(--text-muted); font-size: 13px; font-weight: 600;">User Baru Hari Ini</div>
+        <div style="font-size: 28px; font-weight: 700; line-height: 1.2; margin-top: 2px;">{{ user_hari_ini }}</div>
+      </div>
+    </div>
+
+    <div class="card" style="display: flex; align-items: center; gap: 16px; padding: 22px;">
+      <div style="width: 52px; height: 52px; border-radius: 14px; background: rgba(217, 119, 6, 0.12); color: var(--amber); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+          <polyline points="16 7 22 7 22 13"/>
+        </svg>
+      </div>
+      <div>
+        <div style="color: var(--text-muted); font-size: 13px; font-weight: 600;">User Baru 7 Hari Terakhir</div>
+        <div style="font-size: 28px; font-weight: 700; line-height: 1.2; margin-top: 2px;">{{ user_7_hari }}</div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    @media (max-width: 799px) {
+      .charts-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .user-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .user-table th {
+      text-align: left;
+      padding: 12px 14px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .user-table td {
+      padding: 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    .user-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .avatar-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #dcfce7;
+      color: #15803d;
+    }
+  </style>
+
+  <div class="charts-row">
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 700;">Pendaftaran User</h2>
+        <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;">7 Hari Terakhir</span>
+      </div>
+      <div style="position: relative; height: 260px;">
+        <canvas id="pendaftaranChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 700;">Komposisi User</h2>
+        <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;">Total {{ total_user }}</span>
+      </div>
+      <div style="position: relative; height: 260px;">
+        <canvas id="komposisiChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 18px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 700;">User Terbaru</h2>
+      <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;">5 pendaftar terakhir</span>
+    </div>
+    <div style="overflow-x: auto;">
+      <table class="user-table">
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>Username</th>
+            <th>Tanggal Daftar</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in user_terbaru %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="avatar-badge">{{ u.inisial }}</span>
+                <span style="font-weight: 600;">{{ u.nama }}</span>
+              </div>
+            </td>
+            <td style="color: var(--text-muted);">@{{ u.username }}</td>
+            <td style="color: var(--text-muted);">{{ u.tanggal }}</td>
+            <td>
+              <span class="status-badge">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a;"></span>
+                Aktif
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 24px;">Belum ada data user.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const lineLabels = {{ chart_labels | tojson }};
+  const lineValues = {{ chart_values | tojson }};
+  const donutLabels = {{ komposisi_labels | tojson }};
+  const donutValues = {{ komposisi_values | tojson }};
+
+  const lineCtx = document.getElementById("pendaftaranChart").getContext("2d");
+  const areaGradient = lineCtx.createLinearGradient(0, 0, 0, 260);
+  areaGradient.addColorStop(0, "rgba(79, 70, 229, 0.28)");
+  areaGradient.addColorStop(1, "rgba(79, 70, 229, 0.0)");
+
+  new Chart(lineCtx, {
+    type: "line",
+    data: {
+      labels: lineLabels,
+      datasets: [{
+        label: "User Baru",
+        data: lineValues,
+        borderColor: "#4f46e5",
+        backgroundColor: areaGradient,
+        borderWidth: 2.5,
+        pointBackgroundColor: "#4f46e5",
+        pointBorderColor: "#ffffff",
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        fill: true,
+        cubicInterpolationMode: "monotone",
+        tension: 0.35
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        x: {
+          grid: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { precision: 0 },
+          grid: { color: "rgba(226, 232, 240, 0.7)" }
+        }
+      }
+    }
+  });
+
+  const donutCtx = document.getElementById("komposisiChart").getContext("2d");
+  new Chart(donutCtx, {
+    type: "doughnut",
+    data: {
+      labels: donutLabels,
+      datasets: [{
+        data: donutValues,
+        backgroundColor: ["#0d9488", "#a5b4fc"],
+        borderColor: "#ffffff",
+        borderWidth: 2,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "66%",
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            usePointStyle: true,
+            padding: 16
+          }
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}
